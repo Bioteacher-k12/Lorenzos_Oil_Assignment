@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lorenzo's Oil — Science &amp; Engineering Practices Worksheet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- html2pdf.js for clean client-side PDF download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-focus: #2563eb;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --radius: 10px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    /* Sticky Top Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-title h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .save-badge {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      transition: opacity 0.3s ease;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background-color: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-danger {
+      background-color: #ffffff;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .btn-danger:hover {
+      background-color: #fef2f2;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+
+    /* Video Card */
+    .video-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .video-header {
+      padding: 14px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .video-header span {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .video-header a {
+      font-size: 0.85rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .video-header a:hover {
+      text-decoration: underline;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 55vh;
+      min-height: 280px;
+      background: #000;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Worksheet Container */
+    .worksheet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+    }
+
+    .student-meta {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    @media (max-width: 700px) {
+      .student-meta {
+        grid-template-columns: 1fr;
+      }
+      .worksheet-card {
+        padding: 18px;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .field-group input {
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .field-group input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .instructions-box {
+      background: #eff6ff;
+      border-left: 4px solid var(--primary);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 24px;
+    }
+
+    .instructions-box p {
+      margin: 0 0 6px 0;
+      font-size: 0.95rem;
+    }
+    .instructions-box p:last-child {
+      margin-bottom: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Table Layout */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+
+    table.skills-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 740px;
+    }
+
+    table.skills-table th {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--primary);
+    }
+
+    table.skills-table th:first-child {
+      width: 28%;
+    }
+
+    table.skills-table th:not(:first-child) {
+      width: 24%;
+    }
+
+    table.skills-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      vertical-align: top;
+      background: #ffffff;
+    }
+
+    table.skills-table tr:nth-child(even) td {
+      background: var(--surface-alt);
+    }
+
+    .skill-name {
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: var(--primary);
+      display: block;
+    }
+
+    .skill-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.42;
+      font-weight: 400;
+    }
+
+    body.hide-descriptions .skill-desc {
+      display: none;
+    }
+
+    textarea.example-input {
+      width: 100%;
+      min-height: 88px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      resize: vertical;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea.example-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Clean Print / PDF Styling */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .toolbar, .video-section, .toast, .skill-desc {
+        display: none !important;
+      }
+      .container {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+      }
+      .worksheet-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      textarea.example-input {
+        border: none;
+        padding: 2px 0;
+        resize: none;
+        background: transparent !important;
+      }
+      table.skills-table tr {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Bar -->
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <h1>Lorenzo's Oil — Science Skills Worksheet</h1>
+      <span id="saveStatus" class="save-badge">Auto-saved locally</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" id="toggleDescBtn" class="btn-secondary" onclick="toggleDescriptions()" title="Show or hide skill reference descriptions">
+        💡 Hide Skill Hints
+      </button>
+      <button type="button" class="btn-secondary" onclick="copyAnswers()" title="Copy all typed answers to clipboard">
+        📋 Copy Answers
+      </button>
+      <button type="button" class="btn-primary" onclick="downloadPDF()" title="Generate and download a PDF of your worksheet">
+        ⬇️ Download PDF
+      </button>
+      <button type="button" class="btn-secondary" onclick="window.print()" title="Open system print / Save as PDF dialog">
+        🖨️ Print
+      </button>
+      <button type="button" class="btn-danger" onclick="clearForm()" title="Reset all fields">
+        Clear
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Embedded Movie Player -->
+    <section class="video-section" aria-label="Movie Player">
+      <div class="video-header">
+        <span>🎬 Video: <em>Lorenzo's Oil</em></span>
+        <a href="https://drive.google.com/file/d/1OmHLKgWztimx9xD1lDWREKaszpseA9lX/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+          Open video in new tab ↗
+        </a>
+      </div>
+      <div class="video-wrapper">
+        <iframe
+          src="https://drive.google.com/file/d/1OmHLKgWztimx9xD1lDWREKaszpseA9lX/preview"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+          title="Lorenzo's Oil Video">
+        </iframe>
+      </div>
+    </section>
+
+    <!-- Worksheet Area (Captured for PDF Export) -->
+    <section id="worksheetExportArea" class="worksheet-card">
+      <div class="student-meta">
+        <div class="field-group">
+          <label for="studentName">Name</label>
+          <input type="text" id="studentName" data-save="studentName" placeholder="First and Last Name" />
+        </div>
+        <div class="field-group">
+          <label for="studentDate">Date</label>
+          <input type="date" id="studentDate" data-save="studentDate" />
+        </div>
+      </div>
+
+      <div class="instructions-box">
+        <p><strong>Directions:</strong> As you watch this video, describe events that show the Odones using these science skills. Find at least 1 exmple for each skill. You are welcome to find more than one example if you want.</p>
+        <p><strong>Example:</strong> <em>The Odones ask what long-chain fatty acids are — skill: Asking Questions.</em></p>
+      </div>
+
+      <div class="table-responsive">
+        <table class="skills-table">
+          <thead>
+            <tr>
+              <th>Science Skill</th>
+              <th>Example 1</th>
+              <th>Example 2</th>
+              <th>Example 3</th>
+            </tr>
+          </thead>
+          <tbody id="skillsTableBody">
+            <!-- Rows rendered via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SCIENCE_SKILLS = [
+      {
+        id: "asking_questions",
+        name: "Asking Questions",
+        desc: "Formulating testable questions based on observations, readings, or unexpected results to seek information and clarify how the natural world works. Scientific questions are answered using empirical evidence."
+      },
+      {
+        id: "defining_problems",
+        name: "Defining Problems",
+        desc: "Identifying a specific human need or challenge to solve through engineering, along with the criteria for a successful solution and the constraints (such as time, cost, or scientific limits) it must meet."
+      },
+      {
+        id: "developing_models",
+        name: "Developing and Using Models",
+        desc: "Building, testing, and revising representations—such as diagrams, physical replicas, analogies, or simulations—to visualize systems, explain unobservable mechanisms, and make predictions."
+      },
+      {
+        id: "planning_investigations",
+        name: "Planning and Carrying Out Investigations",
+        desc: "Designing and conducting systematic experiments or observations in the lab or field to gather reliable data as evidence. This includes identifying variables, controls, and appropriate tools."
+      },
+      {
+        id: "analyzing_data",
+        name: "Analyzing and Interpreting Data",
+        desc: "Organizing and examining collected data using tables, graphs, or statistics to uncover meaningful patterns and relationships. This turns raw observations into evidence that can support claims or evaluate designs."
+      },
+      {
+        id: "math_computational",
+        name: "Using Mathematical and Computational Thinking",
+        desc: "Applying math, measurements, ratios, equations, or computer tools to represent variables, analyze large data sets, and predict how a system will behave."
+      },
+      {
+        id: "constructing_explanations",
+        name: "Constructing Explanations",
+        desc: "Developing evidence-based accounts that explain why or how a scientific phenomenon happens, connecting valid data and observations with established scientific principles."
+      },
+      {
+        id: "designing_solutions",
+        name: "Designing Solutions",
+        desc: "Generating, testing, and iteratively improving a device, process, or treatment to solve a real-world problem based on scientific knowledge and prioritized criteria."
+      },
+      {
+        id: "engaging_argument",
+        name: "Engaging in Argument from Evidence",
+        desc: "Defending claims, critiquing competing ideas, and reaching conclusions by using empirical data and logical reasoning to evaluate which explanation or solution is best supported."
+      },
+      {
+        id: "obtaining_communicating",
+        name: "Obtaining, Evaluating, and Communicating Information",
+        desc: "Reading and assessing the credibility and validity of scientific texts, data, and media from multiple sources, and clearly sharing findings or ideas through writing, speaking, or visual displays."
+      }
+    ];
+
+    const STORAGE_KEY = "lorenzos_oil_worksheet_v1";
+
+    function buildTable() {
+      const tbody = document.getElementById("skillsTableBody");
+      tbody.innerHTML = "";
+
+      SCIENCE_SKILLS.forEach(skill => {
+        const tr = document.createElement("tr");
+
+        const tdSkill = document.createElement("td");
+        tdSkill.innerHTML = `<span class="skill-name">${skill.name}</span><div class="skill-desc">${skill.desc}</div>`;
+        tr.appendChild(tdSkill);
+
+        for (let i = 1; i <= 3; i++) {
+          const td = document.createElement("td");
+          const textarea = document.createElement("textarea");
+          textarea.className = "example-input";
+          textarea.id = `${skill.id}_${i}`;
+          textarea.dataset.save = `${skill.id}_${i}`;
+          textarea.placeholder = `Describe scene / event...`;
+          textarea.setAttribute("aria-label", `${skill.name} Example ${i}`);
+          td.appendChild(textarea);
+          tr.appendChild(td);
+        }
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleDescriptions() {
+      const hidden = document.body.classList.toggle("hide-descriptions");
+      const btn = document.getElementById("toggleDescBtn");
+      btn.textContent = hidden ? "💡 Show Skill Hints" : "💡 Hide Skill Hints";
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function saveData() {
+      const data = {};
+      document.querySelectorAll("[data-save]").forEach(el => {
+        data[el.dataset.save] = el.value;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+      const badge = document.getElementById("saveStatus");
+      badge.textContent = "Saved ✓";
+      setTimeout(() => {
+        badge.textContent = "Auto-saved locally";
+      }, 1500);
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const dateEl = document.getElementById("studentDate");
+        if (dateEl && !dateEl.value) {
+          dateEl.value = new Date().toISOString().split("T")[0];
+        }
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        document.querySelectorAll("[data-save]").forEach(el => {
+          if (data[el.dataset.save] !== undefined) {
+            el.value = data[el.dataset.save];
+          }
+        });
+      } catch (e) {
+        console.error("Failed to load saved answers:", e);
+      }
+    }
+
+    function clearForm() {
+      if (!confirm("Are you sure you want to clear all your answers? This cannot be undone.")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll("[data-save]").forEach(el => {
+        el.value = "";
+      });
+      showToast("All fields cleared.");
+    }
+
+    function copyAnswers() {
+      const name = document.getElementById("studentName").value.trim() || "Not provided";
+      const date = document.getElementById("studentDate").value.trim() || "Not provided";
+
+      let lines = [
+        "LORENZO'S OIL — SCIENCE SKILLS WORKSHEET",
+        `Name: ${name} | Date: ${date}`,
+        "==================================================",
+        ""
+      ];
+
+      let answeredCount = 0;
+
+      SCIENCE_SKILLS.forEach(skill => {
+        const examples = [];
+        for (let i = 1; i <= 3; i++) {
+          const val = document.getElementById(`${skill.id}_${i}`).value.trim();
+          if (val) {
+            examples.push(`  • Example ${i}: ${val}`);
+            answeredCount++;
+          }
+        }
+        lines.push(`${skill.name.toUpperCase()}`);
+        if (examples.length > 0) {
+          lines.push(...examples);
+        } else {
+          lines.push("  (No examples recorded)");
+        }
+        lines.push("");
+      });
+
+      const fullText = lines.join("\n");
+
+      navigator.clipboard.writeText(fullText).then(() => {
+        showToast(`Copied ${answeredCount} example(s) to clipboard!`);
+      }).catch(() => {
+        const temp = document.createElement("textarea");
+        temp.value = fullText;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Answers copied to clipboard!");
+      });
+    }
+
+    function downloadPDF() {
+      const studentName = document.getElementById("studentName").value.trim();
+      const safeName = studentName ? studentName.replace(/[^a-z0-9]/gi, "_") : "Student";
+      const filename = `Lorenzos_Oil_Science_Skills_${safeName}.pdf`;
+
+      showToast("Generating PDF...");
+
+      const original = document.getElementById("worksheetExportArea");
+      const clone = original.cloneNode(true);
+
+      clone.style.boxShadow = "none";
+      clone.style.border = "none";
+      clone.style.padding = "10px";
+
+      // Remove reference descriptions from exported PDF for a clean submission sheet
+      clone.querySelectorAll(".skill-desc").forEach(el => el.remove());
+
+      // Replace text inputs with formatted spans
+      clone.querySelectorAll("input").forEach(input => {
+        const span = document.createElement("div");
+        span.textContent = input.value.trim() || "—";
+        span.style.padding = "6px 8px";
+        span.style.borderBottom = "1px solid #94a3b8";
+        span.style.fontSize = "13px";
+        span.style.fontWeight = "500";
+        input.parentNode.replaceChild(span, input);
+      });
+
+      // Replace textareas with full-height text divs so multi-line responses never truncate
+      clone.querySelectorAll("textarea").forEach(ta => {
+        const div = document.createElement("div");
+        div.textContent = ta.value.trim() || "";
+        div.style.minHeight = "44px";
+        div.style.fontSize = "12px";
+        div.style.lineHeight = "1.4";
+        div.style.whiteSpace = "pre-wrap";
+        div.style.wordBreak = "break-word";
+        ta.parentNode.replaceChild(div, ta);
+      });
+
+      // Prevent rows from splitting awkwardly across PDF pages
+      clone.querySelectorAll("tr").forEach(tr => {
+        tr.style.pageBreakInside = "avoid";
+        tr.style.breakInside = "avoid";
+      });
+
+      const opt = {
+        margin:       [0.4, 0.4, 0.4, 0.4],
+        filename:     filename,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'landscape' },
+        pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      html2pdf().set(opt).from(clone).save().then(() => {
+        showToast("PDF downloaded!");
+      });
+    }
+
+    // Initialize
+    document.addEventListener("DOMContentLoaded", () => {
+      buildTable();
+      loadData();
+      document.addEventListener("input", (e) => {
+        if (e.target.matches("[data-save]")) {
+          saveData();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
