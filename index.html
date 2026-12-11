@@ -146,7 +146,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
-      margin-bottom: 24px;
+      margin-bottom: 0;
     }
 
     .video-header {
@@ -179,9 +179,9 @@
     .video-wrapper {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 55vh;
-      min-height: 280px;
+      height: 360px;
+      min-height: 160px;
+      max-height: 82vh;
       background: #000;
     }
 
@@ -192,6 +192,82 @@
       width: 100%;
       height: 100%;
       border: 0;
+    }
+
+    /* Transparent overlay during drag so iframe doesn't swallow pointer events */
+    .iframe-drag-shield {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      cursor: row-resize;
+    }
+
+    body.is-resizing .iframe-drag-shield {
+      display: block;
+    }
+
+    body.is-resizing {
+      cursor: row-resize;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Draggable Resize Divider */
+    .resize-handle {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: row-resize;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      margin: 4px 0;
+    }
+
+    .resize-handle::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 2px;
+      background: var(--border);
+      transform: translateY(-50%);
+      transition: background 0.15s ease, height 0.15s ease;
+    }
+
+    .resize-pill {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: all 0.15s ease;
+    }
+
+    .resize-handle:hover::before,
+    body.is-resizing .resize-handle::before {
+      background: var(--border-focus);
+      height: 3px;
+    }
+
+    .resize-handle:hover .resize-pill,
+    body.is-resizing .resize-pill {
+      border-color: var(--border-focus);
+      color: var(--primary);
+      background: #eff6ff;
     }
 
     /* Worksheet Container */
@@ -380,7 +456,7 @@
       body {
         background: #ffffff;
       }
-      .toolbar, .video-section, .toast, .skill-desc {
+      .toolbar, .video-section, .resize-handle, .toast, .skill-desc {
         display: none !important;
       }
       .container {
@@ -441,7 +517,8 @@
           Open video in new tab ↗
         </a>
       </div>
-      <div class="video-wrapper">
+      <div id="videoWrapper" class="video-wrapper">
+        <div class="iframe-drag-shield"></div>
         <iframe
           src="https://drive.google.com/file/d/1OmHLKgWztimx9xD1lDWREKaszpseA9lX/preview"
           allow="autoplay; fullscreen"
@@ -450,6 +527,11 @@
         </iframe>
       </div>
     </section>
+
+    <!-- Click-and-Drag Resize Handle -->
+    <div id="videoResizeHandle" class="resize-handle" role="separator" aria-orientation="horizontal" aria-label="Drag up or down to resize video player" title="Drag up or down to resize video (double-click to reset)">
+      <span class="resize-pill">↕ Drag to resize video</span>
+    </div>
 
     <!-- Worksheet Area (Captured for PDF Export) -->
     <section id="worksheetExportArea" class="worksheet-card">
@@ -465,7 +547,7 @@
       </div>
 
       <div class="instructions-box">
-        <p><strong>Directions:</strong> As you watch this video, describe events that show the Odones using these science skills. Find at least 1 exmple for each skill. You are welcome to find more than one example if you want.</p>
+        <p><strong>Directions:</strong> As you watch this video, describe events that show the Odones using these science skills. You may have more than one example for each skill.</p>
         <p><strong>Example:</strong> <em>The Odones ask what long-chain fatty acids are — skill: Asking Questions.</em></p>
       </div>
 
@@ -544,6 +626,8 @@
     ];
 
     const STORAGE_KEY = "lorenzos_oil_worksheet_v1";
+    const VIDEO_HEIGHT_KEY = "lorenzos_oil_video_height_v1";
+    const DEFAULT_VIDEO_HEIGHT = 360;
 
     function buildTable() {
       const tbody = document.getElementById("skillsTableBody");
@@ -569,6 +653,61 @@
         }
 
         tbody.appendChild(tr);
+      });
+    }
+
+    function setupVideoResizer() {
+      const handle = document.getElementById("videoResizeHandle");
+      const wrapper = document.getElementById("videoWrapper");
+      if (!handle || !wrapper) return;
+
+      // Restore saved video height if present
+      const savedHeight = parseInt(localStorage.getItem(VIDEO_HEIGHT_KEY), 10);
+      if (!isNaN(savedHeight) && savedHeight >= 160) {
+        wrapper.style.height = `${savedHeight}px`;
+      }
+
+      let isDragging = false;
+      let startY = 0;
+      let startHeight = 0;
+
+      function onPointerDown(e) {
+        isDragging = true;
+        startY = e.clientY;
+        startHeight = wrapper.getBoundingClientRect().height;
+        document.body.classList.add("is-resizing");
+        handle.setPointerCapture(e.pointerId);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const deltaY = e.clientY - startY;
+        const maxAllowed = Math.max(240, window.innerHeight * 0.82);
+        const newHeight = Math.min(maxAllowed, Math.max(160, startHeight + deltaY));
+        wrapper.style.height = `${Math.round(newHeight)}px`;
+      }
+
+      function onPointerUp(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        document.body.classList.remove("is-resizing");
+        if (handle.hasPointerCapture(e.pointerId)) {
+          handle.releasePointerCapture(e.pointerId);
+        }
+        const finalHeight = Math.round(wrapper.getBoundingClientRect().height);
+        localStorage.setItem(VIDEO_HEIGHT_KEY, String(finalHeight));
+      }
+
+      handle.addEventListener("pointerdown", onPointerDown);
+      handle.addEventListener("pointermove", onPointerMove);
+      handle.addEventListener("pointerup", onPointerUp);
+      handle.addEventListener("pointercancel", onPointerUp);
+
+      // Double-click resets to default height
+      handle.addEventListener("dblclick", () => {
+        wrapper.style.height = `${DEFAULT_VIDEO_HEIGHT}px`;
+        localStorage.setItem(VIDEO_HEIGHT_KEY, String(DEFAULT_VIDEO_HEIGHT));
+        showToast("Video size reset to default.");
       });
     }
 
@@ -738,6 +877,7 @@
     // Initialize
     document.addEventListener("DOMContentLoaded", () => {
       buildTable();
+      setupVideoResizer();
       loadData();
       document.addEventListener("input", (e) => {
         if (e.target.matches("[data-save]")) {
